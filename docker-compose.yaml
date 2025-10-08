@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  ubuntu_server:
+    build: ./server_ubuntu
+    container_name: ubuntu_server
+    networks:
+      - pair1_net
+    depends_on:
+      - postgres_db
+    tty: true
+
+  centos_server:
+    build: ./server_centos
+    container_name: centos_server
+    networks:
+      - pair2_net
+    depends_on:
+      - redis_db
+    tty: true
+
+  postgres_db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: pguser
+      POSTGRES_PASSWORD: pgpass123
+      POSTGRES_DB: appdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - pair1_net
+
+  redis_db:
+    image: redis:7
+    container_name: redis_db
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - pair2_net
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  pair1_net:
+    driver: bridge
+    name: pair1_net
+  pair2_net:
+    driver: bridge
+    name: pair2_net
